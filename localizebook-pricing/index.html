@@ -9,243 +9,738 @@
 <link rel="icon" href="./favicon.ico">
 <style>
 @font-face{font-family:Lexend;src:url('./fonts/s/lexend/v26/wlpwgwvFAVdoq2_v-6QU.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --ink:#133128;
+  --muted:#526961;
+  --line:#d3e1d8;
+  --line-soft:#e6efe9;
+  --bar:#f3f8f5;
+  --forest:#0e4937;
+  --emerald:#157f40;
+  --emerald-bg:#e6f6ec;
+  --emerald-bd:#b8e2c7;
+  --old-bg:#fdf2f2;
+  --old-ink:#9b2c2c;
+  --old-bd:#f4d4d4;
+  --added-bg:#e7f4ff;
+  --added-ink:#0c5896;
+  --added-bd:#bfdffb;
+  --same-bg:#f6f8f7;
+  --same-bd:#e5ece8;
+  --same-ink:#475c55;
+  --slate:#64748b;
+  --slate-bg:#f1f5f9;
+}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:white;color:#173a31;font:500 1rem Lexend,Arial,sans-serif}
-header{position:relative;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px clamp(12px,3vw,40px);background:#f2f7f4;border-bottom:1px solid #d8e5dc;gap:10px}
-h1,button{display:inline-flex;align-items:center;gap:8px;line-height:1.3}
-h1{font-size:1rem;font-weight:550;margin:0;white-space:nowrap}
-button{appearance:none;background:none;color:inherit;border:0;font:inherit;font-size:.875rem;cursor:pointer;justify-content:center;min-height:38px;padding:0 12px;border-radius:24px;white-space:nowrap}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:500 1rem Lexend,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+
+/* Top bar */
+header{position:relative;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px clamp(12px,2.6vw,36px);background:var(--bar);border-bottom:1px solid var(--line);gap:10px}
+h1,button{display:inline-flex;align-items:center;gap:7px;line-height:1.25}
+h1{font-size:.95rem;font-weight:600;margin:0;white-space:nowrap;color:var(--ink)}
+button{appearance:none;background:none;color:inherit;border:0;font:inherit;font-size:.84rem;cursor:pointer;justify-content:center;min-height:36px;padding:0 12px;border-radius:999px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 button:focus-visible{outline:3px solid #248252;outline-offset:2px}
-[role=group]{background:#fff;display:flex;border:1px solid #ccdcd3;border-radius:25px;padding:3px;gap:2px}
-[aria-pressed]{min-width:96px;color:#486259}
 button:hover{background:#e4eee8}
-button[aria-pressed=true]{background:#0e4937;color:white}
-.actions{justify-self:end;display:flex;align-items:center;gap:4px}
-#changes-btn{border:1px solid #ccdcd3;background:#fff;color:#173a31;padding:0 12px 0 14px;gap:5px}
-#changes-btn:hover,#changes-btn[aria-expanded=true]{background:#e4eee8;border-color:#a9c4b4}
-#changes-btn .chev{width:16px;height:16px;transition:transform .18s ease}
+[role=group]{background:#fff;display:flex;border:1px solid #c9dad0;border-radius:999px;padding:3px;gap:2px;box-shadow:0 1px 2px #09241a0d}
+[aria-pressed][aria-controls]{min-width:92px;color:#486259;min-height:32px;font-size:.84rem;font-weight:550}
+button[aria-pressed=true][aria-controls]{background:var(--forest);color:#fff;box-shadow:0 1px 3px #0e493733}
+
+.actions{justify-self:end;display:flex;align-items:center;gap:6px}
+.tb-pill{border:1px solid #c9dad0;background:#fff;color:var(--ink);padding:0 12px;box-shadow:0 1px 2px #09241a0a;font-weight:550}
+.tb-pill:hover{background:#e8f2ec;border-color:#a5c2b2}
+#highlights-btn[aria-pressed=true]{background:var(--emerald-bg);border-color:#5bb880;color:#0e5e2e;box-shadow:0 0 0 2px #157f401a}
+#changes-btn{padding:0 10px 0 12px;gap:6px}
+#changes-btn[aria-expanded=true]{background:#e4eee8;border-color:#98b9a7}
+.tb-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--emerald-bg);color:#0f6331;font-size:.72rem;font-weight:700}
+#changes-btn[aria-expanded=true] .tb-count{background:var(--forest);color:#fff}
+.chev{width:15px;height:15px;transition:transform .2s cubic-bezier(.22,1,.36,1)}
 #changes-btn[aria-expanded=true] .chev{transform:rotate(180deg)}
-#backdrop{position:absolute;inset:0;z-index:18;background:#0a221933}
-#backdrop[hidden],#changes-panel[hidden]{display:none}
-#changes-panel{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:19;width:min(960px,calc(100% - 24px));max-height:calc(100% - 14px);overflow-y:auto;background:#fff;border:1px solid #d0dfd6;border-top:0;border-radius:0 0 16px 16px;box-shadow:0 18px 48px #07221928;padding:18px 22px 20px}
-.cp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #e6efe9}
-.cp-head h2{margin:0;font-size:1rem;font-weight:600;color:#12332a}
-.cp-head p{margin:3px 0 0;font-size:.8125rem;font-weight:400;color:#4f665e}
-.cp-close{min-height:32px;width:32px;padding:0;color:#4f665e;flex:0 0 auto}
-.cp-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;padding-top:16px}
-.cp-col h3{margin:0 0 10px;display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#3d574e}
-.dot{width:8px;height:8px;border-radius:50%;background:#157f40;flex:0 0 auto}
-.dot--same{background:#94a3b8}
-.cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.cp-row{width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px;border-radius:10px;min-height:0;white-space:normal;border:1px solid transparent;font-weight:400}
-button.cp-row:hover{background:#f2f8f4;border-color:#d8e7de}
-.cp-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.cp-title{font-size:.875rem;font-weight:600;color:#13352b}
-.cp-tag{font-size:.6875rem;font-weight:600;padding:2px 7px;border-radius:999px;background:#e6f6ec;color:#126835;flex:0 0 auto}
-.cp-tag--meta{background:#eef2f7;color:#475569}
-.cp-detail{font-size:.8125rem;line-height:1.4;color:#4b625a}
-.cp-same li{padding:8px 10px;border-radius:10px;background:#f8faf9;border:1px solid #edf2ef;display:flex;flex-direction:column;gap:2px}
-.cp-same .cp-title{color:#2b413a}
-.cp-note{margin:14px 0 0;padding-top:12px;border-top:1px solid #e6efe9;font-size:.75rem;font-weight:400;color:#5c726a}
-main{flex:1;position:relative;min-height:0}
+#share{padding:0 10px;color:#3d574e}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+/* Viewport & drawer */
+main{flex:1;position:relative;min-height:0;overflow:hidden}
 iframe{border:none;width:100%;height:100%;position:absolute;inset:0}
 iframe[aria-hidden=true]{visibility:hidden;pointer-events:none}
-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
-output{position:fixed;right:14px;top:74px;z-index:25;border-radius:10px;background:#133e31;color:white;padding:12px 18px;font-size:.9rem;box-shadow:0 4px 20px #00150921}
-output:empty{display:none}
-@media(max-width:860px){h1 span{display:none}}
-@media(max-width:760px){.cp-grid{grid-template-columns:1fr;gap:16px}#changes-panel{padding:14px 14px 18px;width:calc(100% - 12px)}}
-@media(max-width:680px){
- header{display:flex;justify-content:space-between;gap:6px;padding:7px 10px}
- h1{display:none}
- [aria-pressed]{min-width:0;padding:0 14px;min-height:36px}
- #changes-btn{min-height:36px;padding:0 10px 0 12px;font-size:.8125rem}
- #share{padding:0;width:36px;min-height:36px}
- #share span{display:none}
- #changes-panel{max-height:calc(100% - 8px)}
- output{top:64px}
+
+#backdrop{position:absolute;inset:0;z-index:18;background:#0a22193d;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;transition:opacity .18s ease}
+#backdrop.open{opacity:1}
+#backdrop[hidden],#changes-panel[hidden]{display:none}
+
+#changes-panel{
+  position:absolute;top:0;left:50%;transform:translateX(-50%) translateY(-8px);
+  z-index:19;width:min(1040px,calc(100% - 24px));max-height:calc(100% - 14px);
+  overflow-y:auto;background:#fbfdfc;border:1px solid #cbdcd2;border-top:0;
+  border-radius:0 0 20px 20px;box-shadow:0 24px 60px #06211730,0 2px 8px #06211714;
+  opacity:0;transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1);
 }
-@media(max-width:340px){[aria-pressed]{padding:0 10px;font-size:.8125rem}#changes-btn{padding:0 8px 0 10px}}
+#changes-panel.open{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Drawer header */
+.cp-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 22px;background:#fff;border-bottom:1px solid var(--line-soft)}
+.cp-title-wrap h2{margin:0;font-size:1.05rem;font-weight:650;color:#0f2d24;letter-spacing:-.01em}
+.cp-title-wrap p{margin:2px 0 0;font-size:.8rem;font-weight:400;color:var(--muted)}
+.cp-head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cp-filters{display:inline-flex;background:#f1f6f3;border:1px solid #d9e5dd;border-radius:999px;padding:2px;gap:2px}
+.cp-filter{min-height:30px;padding:0 11px;font-size:.78rem;font-weight:550;color:#476057;border-radius:999px}
+.cp-filter:hover{background:#e3eee7}
+.cp-filter.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #09241a1a}
+.cp-close{min-height:34px;width:34px;padding:0;color:var(--muted);border:1px solid #e1ebe5;background:#fff}
+.cp-close:hover{background:#f0f6f2;color:var(--ink)}
+
+.cp-body{padding:18px 22px 16px;display:flex;flex-direction:column;gap:18px}
+
+/* KPI strip */
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 2px #09241a08}
+.kpi-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#5a7068}
+.kpi-val{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.kpi-old{font-size:.82rem;color:#8fa19a;text-decoration:line-through;font-weight:500}
+.kpi-arr{font-size:.8rem;color:#94a3b8}
+.kpi-new{font-size:1.18rem;font-weight:700;color:#0e4937;letter-spacing:-.02em}
+.kpi-sub{font-size:.74rem;font-weight:550;color:var(--emerald)}
+
+/* Google SERP preview */
+.serp-box{background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px}
+.sec-label{margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.73rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3d574e}
+.sec-label-l{display:inline-flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);flex:0 0 auto}
+.dot--same{background:var(--slate)}
+.dot--serp{background:#1a73e8}
+.serp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.serp-card{border-radius:11px;padding:12px 14px;border:1px solid #e4ebe7;background:#fafcfb;font-family:Arial,sans-serif;display:flex;flex-direction:column;gap:3px}
+.serp-card--after{border-color:#b7dfc6;background:#f5fbf7}
+.serp-badge{align-self:flex-start;margin-bottom:4px;font:600 .66rem Lexend,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:#eceff1;color:#52606d}
+.serp-card--after .serp-badge{background:var(--emerald-bg);color:#0f6331}
+.serp-url{font-size:.72rem;color:#4d5156;line-height:1.3}
+.serp-title{font-size:.94rem;color:#1a0dab;font-weight:400;line-height:1.3}
+.serp-desc{font-size:.77rem;color:#4d5156;line-height:1.45;margin-top:2px}
+.serp-rich{margin-top:5px;font-size:.72rem;color:#137333;font-weight:600}
+
+/* Changed cards grid */
+.chg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chg-card{
+  width:100%;display:flex;flex-direction:column;align-items:stretch;text-align:left;
+  gap:8px;padding:13px 14px;border-radius:14px;background:#fff;
+  border:1px solid #dbe7e0;min-height:0;white-space:normal;font-weight:400;
+  box-shadow:0 1px 2px #09241a06;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease;
+}
+button.chg-card:hover{border-color:#74bd91;background:#f9fdfa;box-shadow:0 6px 18px #0e493714;transform:translateY(-1px)}
+.chg-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.chg-title-row{display:flex;align-items:center;gap:10px;min-width:0}
+.ic{width:32px;height:32px;border-radius:9px;background:var(--emerald-bg);color:#126835;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ic--added{background:var(--added-bg);color:var(--added-ink)}
+.ic--seo{background:#eef2ff;color:#3730a3}
+.ic--same{background:#edf2ef;color:#526961;width:28px;height:28px;border-radius:8px}
+.ic svg{width:16px;height:16px}
+.chg-title{font-size:.87rem;font-weight:650;color:#12332a;line-height:1.25}
+.pill{font-size:.66rem;font-weight:650;padding:2px 8px;border-radius:999px;flex:0 0 auto;letter-spacing:.02em}
+.pill--updated{background:var(--emerald-bg);color:#0f6331;border:1px solid var(--emerald-bd)}
+.pill--added{background:var(--added-bg);color:var(--added-ink);border:1px solid var(--added-bd)}
+.pill--seo{background:#eef2ff;color:#3730a3;border:1px solid #d7dfff}
+.diff-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.76rem;line-height:1.35}
+.diff-old{background:var(--old-bg);color:var(--old-ink);border:1px solid var(--old-bd);padding:2px 7px;border-radius:6px;text-decoration:line-through;text-decoration-thickness:1px}
+.diff-new{background:var(--emerald-bg);color:#0e582b;border:1px solid var(--emerald-bd);padding:2px 7px;border-radius:6px;font-weight:600}
+.diff-arr{color:#8da099;font-size:.8rem}
+.chg-desc{margin:0;font-size:.78rem;line-height:1.42;color:var(--muted)}
+.chg-jump{margin-top:auto;padding-top:2px;display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;color:#126835}
+.chg-jump svg{width:13px;height:13px}
+
+/* Unchanged cards grid */
+.same-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.same-card{background:var(--same-bg);border:1px solid var(--same-bd);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:5px}
+.same-head{display:flex;align-items:center;gap:8px}
+.same-title{font-size:.82rem;font-weight:600;color:#283f37;line-height:1.25}
+.same-desc{margin:0;font-size:.75rem;line-height:1.4;color:#5b6f68}
+
+/* Drawer footer */
+.cp-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 22px;background:#f4f8f5;border-top:1px solid var(--line-soft);font-size:.75rem;font-weight:400;color:#526961}
+.cp-foot code{font-size:.72rem;background:#e6eee9;padding:1px 5px;border-radius:5px;color:#173a31}
+.sw-btn{gap:8px;min-height:32px;padding:0 10px 0 6px;border-radius:999px;background:#fff;border:1px solid #cddcd3;color:#173a31;font-size:.78rem;font-weight:600}
+.sw-btn:hover{background:#edf5f0}
+.sw-track{width:30px;height:17px;border-radius:999px;background:#c4d2cb;position:relative;transition:background .16s ease}
+.sw-track::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002;transition:transform .16s ease}
+.sw-btn[aria-pressed=true]{border-color:#5bb880;background:var(--emerald-bg);color:#0e582b}
+.sw-btn[aria-pressed=true] .sw-track{background:var(--emerald)}
+.sw-btn[aria-pressed=true] .sw-track::after{transform:translateX(13px)}
+
+/* Toast */
+output{position:fixed;right:14px;top:74px;z-index:25;border-radius:10px;background:#133e31;color:#fff;padding:11px 16px;font-size:.86rem;box-shadow:0 4px 20px #00150924}
+output:empty{display:none}
+
+/* Hidden sections when filtering */
+[data-group][hidden]{display:none}
+
+@media(max-width:980px){
+  h1 span{display:none}
+  .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .same-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #highlights-btn span,#share span{display:none}
+  #highlights-btn,#share{width:36px;padding:0}
+}
+@media(max-width:740px){
+  .serp-grid,.chg-grid,.same-grid{grid-template-columns:1fr}
+  .cp-head,.cp-body,.cp-foot{padding-left:14px;padding-right:14px}
+  #changes-panel{width:calc(100% - 10px);border-radius:0 0 16px 16px}
+}
+@media(max-width:640px){
+  header{display:flex;justify-content:space-between;gap:5px;padding:7px 8px}
+  h1{display:none}
+  [aria-pressed][aria-controls]{min-width:0;padding:0 12px;min-height:32px;font-size:.8rem}
+  .actions{gap:4px}
+  #changes-btn{min-height:34px;padding:0 8px 0 10px;font-size:.8rem;gap:4px}
+  #highlights-btn,#share{width:34px;min-height:34px}
+  .tb-count{min-width:18px;height:18px;font-size:.68rem;padding:0 4px}
+  output{top:62px}
+}
+@media(max-width:345px){
+  [aria-pressed][aria-controls]{padding:0 9px;font-size:.76rem}
+  #changes-btn{padding:0 6px 0 8px;font-size:.76rem}
+  .tb-count{display:none}
+}
 </style>
 </head>
 <body>
 <header>
-<h1><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 2v20M5 9h3m-3 4h2m9-4h3m-3 4h2"/></svg><span>Pricing</span> Preview</h1>
-<div role="group" aria-label="Pricing page version">
-<button aria-pressed="false" aria-controls="before">Before</button>
-<button aria-pressed="true" aria-controls="after">After</button>
-</div>
-<div class="actions">
-<button id="changes-btn" aria-expanded="false" aria-controls="changes-panel">Changes<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-<button id="share" aria-label="Copy link to this version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .2l4-4a5 5 0 0 0-7-7l-2.3 2.3M14 11a5 5 0 0 0-7-.2l-4 4a5 5 0 0 0 7 7l2.3-2.3"/></svg><span>Copy link</span></button>
-</div>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 2v20M5 9h3m-3 4h2m9-4h3m-3 4h2"/></svg><span>Pricing</span> Preview</h1>
+  <div role="group" aria-label="Pricing page version">
+    <button aria-pressed="false" aria-controls="before">Before</button>
+    <button aria-pressed="true" aria-controls="after">After</button>
+  </div>
+  <div class="actions">
+    <button id="highlights-btn" class="tb-pill" aria-pressed="false" title="Highlight changed and unchanged sections on the After page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Highlights</span>
+    </button>
+    <button id="changes-btn" class="tb-pill" aria-expanded="false" aria-controls="changes-panel">
+      Changes <span class="tb-count">8</span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button id="share" aria-label="Copy link to this version" title="Copy link to this version">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .2l4-4a5 5 0 0 0-7-7l-2.3 2.3M14 11a5 5 0 0 0-7-.2l-4 4a5 5 0 0 0 7 7l2.3-2.3"/></svg>
+      <span>Copy link</span>
+    </button>
+  </div>
 </header>
+
 <main>
-<iframe id="before" title="Before: original pricing page" aria-hidden="true"></iframe>
-<iframe id="after" title="After: proposed pricing page" aria-hidden="false"></iframe>
-<div id="backdrop" hidden></div>
-<section id="changes-panel" role="dialog" aria-label="Summary of changes" hidden>
-  <div class="cp-head">
-    <div>
-      <h2>Before vs. After summary</h2>
-      <p>8 changes, 6 unchanged. Click any change to jump to it on the After page.</p>
+  <iframe id="before" title="Before: original pricing page" aria-hidden="true"></iframe>
+  <iframe id="after" title="After: proposed pricing page" aria-hidden="false"></iframe>
+
+  <div id="backdrop" hidden></div>
+
+  <section id="changes-panel" role="dialog" aria-label="Summary of changes" hidden>
+    <div class="cp-head">
+      <div class="cp-title-wrap">
+        <h2>What changed in After</h2>
+        <p>Visual diff of the 8 updates and 6 unchanged areas. Click any change to jump to it.</p>
+      </div>
+      <div class="cp-head-right">
+        <div class="cp-filters" role="tablist" aria-label="Filter summary">
+          <button type="button" class="cp-filter on" role="tab" aria-selected="true" data-filter="all">All (14)</button>
+          <button type="button" class="cp-filter" role="tab" aria-selected="false" data-filter="changed">Changed (8)</button>
+          <button type="button" class="cp-filter" role="tab" aria-selected="false" data-filter="same">Unchanged (6)</button>
+        </div>
+        <button type="button" class="cp-close" id="cp-close" aria-label="Close summary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
     </div>
-    <button class="cp-close" id="cp-close" aria-label="Close summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-  </div>
-  <div class="cp-grid">
-    <div class="cp-col">
-      <h3><span class="dot"></span>What changed (8)</h3>
-      <ul class="cp-list">
-        <li><button class="cp-row" data-jump="article.plan">
-          <span class="cp-top"><span class="cp-title">Standard plan price</span><span class="cp-tag">Updated</span></span>
-          <span class="cp-detail">$22/mo (Save 20%) &rarr; $13.75/mo ($165/yr, Save 50%, VAT included).</span>
-        </button></li>
-        <li><button class="cp-row" data-jump="section.plans-band">
-          <span class="cp-top"><span class="cp-title">Hero headline &amp; subtitle</span><span class="cp-tag">Rewritten</span></span>
-          <span class="cp-detail">Now &ldquo;Simple plans that grow with you&rdquo; with $165/yr, 5 users, and 30-day trial upfront.</span>
-        </button></li>
-        <li><button class="cp-row" data-jump="#compare">
-          <span class="cp-top"><span class="cp-title">Plan comparison &amp; team cost calculator</span><span class="cp-tag">Added</span></span>
-          <span class="cp-detail">Side-by-side table plus live user-count calculator (5 included, extra users calculated automatically).</span>
-        </button></li>
-        <li><div class="cp-row">
-          <span class="cp-top"><span class="cp-title">SEO title, description &amp; schema</span><span class="cp-tag cp-tag--meta">In &lt;head&gt;</span></span>
-          <span class="cp-detail">Title: &ldquo;Accounting Software Pricing from $165/yr | LocalizeBook&rdquo;. Expanded from 2 to 6 JSON-LD schemas (added WebPage, SoftwareApplication, FAQPage, BreadcrumbList).</span>
-        </div></li>
-        <li><button class="cp-row" data-jump="section.plans-band">
-          <span class="cp-top"><span class="cp-title">Country-neutral copy</span><span class="cp-tag">Updated</span></span>
-          <span class="cp-detail">Removed Cambodia, GDT tax, and ABA KHQR mentions from nav, plan cards, and FAQs.</span>
-        </button></li>
-        <li><button class="cp-row" data-jump=".l-band:nth-of-type(5)">
-          <span class="cp-top"><span class="cp-title">Multi-currency &amp; 10 languages block</span><span class="cp-tag">Updated</span></span>
-          <span class="cp-detail">Reworked the mid-page feature block for international teams instead of local-only copy.</span>
-        </button></li>
-        <li><button class="cp-row" data-jump="#faq">
-          <span class="cp-top"><span class="cp-title">FAQs</span><span class="cp-tag">Expanded</span></span>
-          <span class="cp-detail">Rewritten and expanded from 8 to 12 questions, matching FAQPage schema word-for-word.</span>
-        </button></li>
-        <li><button class="cp-row" data-jump="#footer">
-          <span class="cp-top"><span class="cp-title">Image alt text</span><span class="cp-tag">Fixed</span></span>
-          <span class="cp-detail">Fixed 10 missing alt attributes and 2 mislabeled &ldquo;Facebook&rdquo; icons (payment logos and app QR code).</span>
-        </button></li>
-      </ul>
+
+    <div class="cp-body">
+      <div class="kpi-row" data-group="changed">
+        <div class="kpi">
+          <span class="kpi-label">Standard price</span>
+          <div class="kpi-val"><span class="kpi-old">$22</span><span class="kpi-arr">&rarr;</span><span class="kpi-new">$13.75/mo</span></div>
+          <span class="kpi-sub">$165/yr · Save 50%</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">SEO schemas</span>
+          <div class="kpi-val"><span class="kpi-old">2</span><span class="kpi-arr">&rarr;</span><span class="kpi-new">6 JSON-LD</span></div>
+          <span class="kpi-sub">+4 rich result schemas</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Pricing FAQs</span>
+          <div class="kpi-val"><span class="kpi-old">8</span><span class="kpi-arr">&rarr;</span><span class="kpi-new">12 FAQs</span></div>
+          <span class="kpi-sub">Synced with FAQPage</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Alt text bugs</span>
+          <div class="kpi-val"><span class="kpi-old">12</span><span class="kpi-arr">&rarr;</span><span class="kpi-new">0 issues</span></div>
+          <span class="kpi-sub">10 missing + 2 wrong</span>
+        </div>
+      </div>
+
+      <div class="serp-box" data-group="changed">
+        <h3 class="sec-label"><span class="sec-label-l"><span class="dot dot--serp"></span>Google search snippet preview</span></h3>
+        <div class="serp-grid">
+          <div class="serp-card">
+            <span class="serp-badge">Before</span>
+            <span class="serp-url">https://localizebook.com &rsaquo; pricing</span>
+            <span class="serp-title">Pricing | LocalizeBook</span>
+            <span class="serp-desc">Simple, transparent pricing for LocalizeBook's online accounting software. Choose the plan that fits your business and start your free 30-day trial.</span>
+          </div>
+          <div class="serp-card serp-card--after">
+            <span class="serp-badge">After</span>
+            <span class="serp-url">https://localizebook.com &rsaquo; pricing</span>
+            <span class="serp-title">Accounting Software Pricing from $165/yr | LocalizeBook</span>
+            <span class="serp-desc">Compare cloud accounting software plans from $165/year for up to 5 users. Includes invoicing, multi-currency &amp; inventory options. 30-day free trial.</span>
+            <span class="serp-rich">$165.00 – $528.00/yr · 12 FAQs · SoftwareApplication</span>
+          </div>
+        </div>
+      </div>
+
+      <div data-group="changed">
+        <h3 class="sec-label"><span class="sec-label-l"><span class="dot"></span>What changed (8)</span></h3>
+        <div class="chg-grid">
+          <button type="button" class="chg-card" data-jump="article.plan">
+            <div class="chg-top">
+              <div class="chg-title-row">
+                <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>
+                <span class="chg-title">Standard plan discount</span>
+              </div>
+              <span class="pill pill--updated">Updated</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-old">$22/mo · Save 20%</span>
+              <span class="diff-arr">&rarr;</span>
+              <span class="diff-new">$13.75/mo ($165/yr) · Save 50%</span>
+            </div>
+            <p class="chg-desc">Annual toggle now says &ldquo;Save up to 50%&rdquo; with VAT included for up to 5 users.</p>
+            <span class="chg-jump">Jump to Standard card <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+          </button>
+
+          <button type="button" class="chg-card" data-jump="section.plans-band">
+            <div class="chg-top">
+              <div class="chg-title-row">
+                <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></span>
+                <span class="chg-title">Hero headline &amp; subtitle</span>
+              </div>
+              <span class="pill pill--updated">Rewritten</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-old">Professional accounting. Simple business management.</span>
+              <span class="diff-arr">&rarr;</span>
+              <span class="diff-new">Simple plans that grow with you</span>
+            </div>
+            <p class="chg-desc">Shorter, human copy with $165/yr, 5 users, and 30-day free trial upfront.</p>
+            <span class="chg-jump">Jump to hero <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+          </button>
+
+          <button type="button" class="chg-card" data-jump="#compare">
+            <div class="chg-top">
+              <div class="chg-title-row">
+                <span class="ic ic--added"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+                <span class="chg-title">Comparison table &amp; calculator</span>
+              </div>
+              <span class="pill pill--added">Added</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-old">No matrix or calculator</span>
+              <span class="diff-arr">&rarr;</span>
+              <span class="diff-new">Side-by-side table + user count tool</span>
+            </div>
+            <p class="chg-desc">Live totals update when changing users (5 included) or Monthly vs. Annually.</p>
+            <span class="chg-jump">Jump to comparison <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+          </button>
+
+          <div class="chg-card">
+            <div class="chg-top">
+              <div class="chg-title-row">
+                <span class="ic ic--seo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+                <span class="chg-title">SEO title, meta &amp; JSON-LD</span>
+              </div>
+              <span class="pill pill--seo">In &lt;head&gt;</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-old">2 schemas</span>
+              <span class="diff-arr">&rarr;</span>
+              <span class="diff-new">6 schemas + canonical + Open Graph</span>
+            </div>
+            <p class="chg-desc">Added WebPage, SoftwareApplication (6 offers), FAQPage (12 Q&amp;As), and BreadcrumbList.</p>
+          </div>
+
+          <button type="button" class="chg-card" data-jump="section.plans-band">
+            <div class="chg-top">
+              <div class="chg-title-row">
+                <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+                <span class="chg-title">Country-neutral copy</span>
+              </div>
+              <span class="pill pill--updated">Updated</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-old">Cambodia, GDT tax, ABA KHQR</span>
+              <span class="diff-arr">&rarr;</span>
+              <span class="diff-new">International copy (footer untouched)</span>
+            </div>
+            <p class="chg-desc">Removed local-only wording from navigation, plan cards, and FAQs.</p>
+            <span class="chg-jump">Jump to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+          </button>
+
+          <button type="button" class="chg-card" data-jump="sec:4">
+            <div class="chg-top">
+              <div class="chg-title-row">
+                <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></span>
+                <span class="chg-title">Multi-currency &amp; 10 languages</span>
+              </div>
+              <span class="pill pill--updated">Updated</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-old">Local-only feature block</span>
+              <span class="diff-arr">&rarr;</span>
+              <span class="diff-new">Multi-currency + 10 interface languages</span>
+            </div>
+            <p class="chg-desc">Highlights invoicing across currencies, bank reconciliation, and mobile access.</p>
+            <span class="chg-jump">Jump to section <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+          </button>
+
+          <button type="button" class="chg-card" data-jump="#faq">
+            <div class="chg-top">
+              <div class="chg-title-row">
+                <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 2-2.5 2.5-2.5 4M12 17h.01"/></svg></span>
+                <span class="chg-title">Frequently asked questions</span>
+              </div>
+              <span class="pill pill--updated">Expanded</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-old">8 questions (Starter typos)</span>
+              <span class="diff-arr">&rarr;</span>
+              <span class="diff-new">12 questions matching schema</span>
+            </div>
+            <p class="chg-desc">Answers team pricing, extra users, warehouses, Excel import, and trial terms.</p>
+            <span class="chg-jump">Jump to FAQs <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+          </button>
+
+          <button type="button" class="chg-card" data-jump="#footer">
+            <div class="chg-top">
+              <div class="chg-title-row">
+                <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg></span>
+                <span class="chg-title">Image alt text fixes</span>
+              </div>
+              <span class="pill pill--updated">Fixed</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-old">10 missing + 2 &ldquo;Facebook&rdquo; bugs</span>
+              <span class="diff-arr">&rarr;</span>
+              <span class="diff-new">0 missing or mislabeled images</span>
+            </div>
+            <p class="chg-desc">Fixed payment logo and app QR code descriptions for search and accessibility.</p>
+            <span class="chg-jump">Jump to footer <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+          </button>
+        </div>
+      </div>
+
+      <div data-group="same">
+        <h3 class="sec-label"><span class="sec-label-l"><span class="dot dot--same"></span>What stayed the same (6)</span></h3>
+        <div class="same-grid">
+          <div class="same-card">
+            <div class="same-head">
+              <span class="ic ic--same"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="same-title">Design &amp; layout</span>
+            </div>
+            <p class="same-desc">Same brand colors, Lexend font, card grid, and responsive spacing.</p>
+          </div>
+          <div class="same-card">
+            <div class="same-head">
+              <span class="ic ic--same"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="same-title">Professional &amp; Premium</span>
+            </div>
+            <p class="same-desc">Still $30.80/mo ($369.60/yr) and $44/mo ($528/yr) for 5 users.</p>
+          </div>
+          <div class="same-card">
+            <div class="same-head">
+              <span class="ic ic--same"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="same-title">All 9 add-ons &amp; prices</span>
+            </div>
+            <p class="same-desc">POS, inventory, extra user, warehouse, and branch add-ons unchanged.</p>
+          </div>
+          <div class="same-card">
+            <div class="same-head">
+              <span class="ic ic--same"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="same-title">Trial &amp; billing switch</span>
+            </div>
+            <p class="same-desc">Same 30-day free trial, Monthly / Annually toggle, VAT-included USD.</p>
+          </div>
+          <div class="same-card">
+            <div class="same-head">
+              <span class="ic ic--same"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="same-title">Setup, stats &amp; CTA</span>
+            </div>
+            <p class="same-desc">Same setup offer, 2K+ / 50+ / 7 proof numbers, and bottom trial CTA.</p>
+          </div>
+          <div class="same-card">
+            <div class="same-head">
+              <span class="ic ic--same"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="same-title">Footer &amp; official address</span>
+            </div>
+            <p class="same-desc">Phnom Penh, Cambodia address, phone, email, and payment badges kept.</p>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="cp-col">
-      <h3><span class="dot dot--same"></span>What stayed the same (6)</h3>
-      <ul class="cp-list cp-same">
-        <li>
-          <span class="cp-title">Design &amp; layout</span>
-          <span class="cp-detail">Same brand colors, typography, card grid, and responsive spacing.</span>
-        </li>
-        <li>
-          <span class="cp-title">Professional &amp; Premium plans</span>
-          <span class="cp-detail">Still $30.80/mo ($369.60/yr) and $44/mo ($528/yr) for 5 users.</span>
-        </li>
-        <li>
-          <span class="cp-title">All 9 add-ons &amp; prices</span>
-          <span class="cp-detail">POS, inventory, extra user, warehouse, and branch add-ons unchanged.</span>
-        </li>
-        <li>
-          <span class="cp-title">30-day free trial &amp; billing switch</span>
-          <span class="cp-detail">Same Monthly / Annually toggle and VAT-included USD pricing.</span>
-        </li>
-        <li>
-          <span class="cp-title">Setup, proof stats &amp; CTA</span>
-          <span class="cp-detail">Same setup offer, 2K+ / 50+ / 7 numbers, and bottom trial callout.</span>
-        </li>
-        <li>
-          <span class="cp-title">Footer &amp; official address</span>
-          <span class="cp-detail">Phnom Penh, Cambodia address, phone, email, and payment badges kept intact.</span>
-        </li>
-      </ul>
+
+    <div class="cp-foot">
+      <button type="button" id="sw-highlights" class="sw-btn" aria-pressed="false">
+        <span class="sw-track" aria-hidden="true"></span>
+        <span>Show highlights directly on page</span>
+      </button>
+      <span>Preview only (<code>noindex,nofollow</code>) · Setup pricing stays private</span>
     </div>
-  </div>
-  <p class="cp-note">Preview only (<code>noindex,nofollow</code>). Setup pricing stays private and is not listed publicly.</p>
-</section>
+  </section>
 </main>
+
 <output aria-live="polite"></output>
+
 <script>
 const frames = [...document.querySelectorAll('iframe')];
-const controls = [...document.querySelectorAll('[aria-pressed]')];
+const controls = [...document.querySelectorAll('[aria-pressed][aria-controls]')];
 const changesBtn = document.querySelector('#changes-btn');
+const highlightsBtn = document.querySelector('#highlights-btn');
+const swHighlights = document.querySelector('#sw-highlights');
 const panel = document.querySelector('#changes-panel');
 const backdrop = document.querySelector('#backdrop');
 const selected = () => location.hash === '#before' ? 0 : 1;
-let active = selected(), saved;
+let active = selected(), saved, highlightsOn = false, panelTimer;
+
 function setPanel(open){
- changesBtn.setAttribute('aria-expanded',String(open));
- panel.hidden=!open;
- backdrop.hidden=!open;
+  clearTimeout(panelTimer);
+  changesBtn.setAttribute('aria-expanded', String(open));
+  if(open){
+    backdrop.hidden = false;
+    panel.hidden = false;
+    requestAnimationFrame(()=>{
+      backdrop.classList.add('open');
+      panel.classList.add('open');
+    });
+  } else {
+    backdrop.classList.remove('open');
+    panel.classList.remove('open');
+    panelTimer = setTimeout(()=>{
+      if(!panel.classList.contains('open')){
+        backdrop.hidden = true;
+        panel.hidden = true;
+      }
+    }, 180);
+  }
 }
+
 function show(i){
- frames.forEach((frame,k)=>{
-  frame.setAttribute('aria-hidden',String(i!==k));
-  frame.inert=i!==k;
-  controls[k].setAttribute('aria-pressed',String(i===k));
- });
- document.title='LocalizeBook pricing preview | '+controls[i].textContent;
+  frames.forEach((frame,k)=>{
+    frame.setAttribute('aria-hidden', String(i!==k));
+    frame.inert = i!==k;
+    controls[k].setAttribute('aria-pressed', String(i===k));
+  });
+  document.title = 'LocalizeBook pricing preview | ' + controls[i].textContent;
 }
+
 const landmarks='section, article.plan, .addon-tabs, footer';
 function remember(frame){
- const d=frame.contentDocument,w=d.querySelector('.layout-wrapper')||d.scrollingElement;
- if(!d.querySelector('article.plan'))return;
- const anchors=[...d.querySelectorAll(landmarks)];
- const at=anchors.reduce((a,x,k)=>x.getBoundingClientRect().top<=105?k:a,-1);
- return {at,offset:at>=0?anchors[at].getBoundingClientRect().top:0,top:w.scrollTop,
- bottom:w.scrollTop+w.clientHeight>=w.scrollHeight-2,
- billing:[...d.querySelectorAll('.l-seg__btn')].findIndex(el=>el.classList.contains('on')),
- tab:[...d.querySelectorAll('.addon-tab')].findIndex(el=>el.classList.contains('on'))};
+  const d = frame.contentDocument;
+  if(!d || !d.querySelector('article.plan')) return;
+  const w = d.querySelector('.layout-wrapper') || d.scrollingElement;
+  const anchors = [...d.querySelectorAll(landmarks)];
+  const at = anchors.reduce((a,x,k)=>x.getBoundingClientRect().top<=105?k:a,-1);
+  return {
+    at,
+    offset: at>=0 ? anchors[at].getBoundingClientRect().top : 0,
+    top: w.scrollTop,
+    bottom: w.scrollTop + w.clientHeight >= w.scrollHeight - 2,
+    billing: [...d.querySelectorAll('.l-seg__btn')].findIndex(el=>el.classList.contains('on')),
+    tab: [...d.querySelectorAll('.addon-tab')].findIndex(el=>el.classList.contains('on'))
+  };
 }
-function restore(frame,state){
- if(!state)return;
- const d=frame.contentDocument;
- for(const [selector,k] of [['.l-seg__btn',state.billing],['.addon-tab',state.tab]]){
-   const b=d.querySelectorAll(selector)[k];
-   if(b&&!b.classList.contains('on'))b.click();
- }
- const a=d.querySelectorAll(landmarks)[state.at],w=d.querySelector('.layout-wrapper')||d.scrollingElement;
- const y=a&&state.top>0?w.scrollTop+a.getBoundingClientRect().top-state.offset:state.top;
- w.scrollTo({top:state.bottom?w.scrollHeight:y,behavior:'instant'});
+function restore(frame, state){
+  if(!state) return;
+  const d = frame.contentDocument;
+  if(!d) return;
+  for(const [selector,k] of [['.l-seg__btn',state.billing],['.addon-tab',state.tab]]){
+    const b = d.querySelectorAll(selector)[k];
+    if(b && !b.classList.contains('on')) b.click();
+  }
+  const a = d.querySelectorAll(landmarks)[state.at];
+  const w = d.querySelector('.layout-wrapper') || d.scrollingElement;
+  const y = a && state.top>0 ? w.scrollTop + a.getBoundingClientRect().top - state.offset : state.top;
+  w.scrollTo({top: state.bottom ? w.scrollHeight : y, behavior: 'instant'});
 }
 function switchView(i){
- if(active===i)return;
- saved=remember(frames[active])||saved;
- active=i;
- show(i);
- restore(frames[i],saved);
+  if(active===i) return;
+  saved = remember(frames[active]) || saved;
+  active = i;
+  show(i);
+  restore(frames[i], saved);
 }
-function jumpTo(selector){
- setPanel(false);
- if(active!==1){history.pushState(null,'','#after');switchView(1)}
- const d=frames[1].contentDocument;
- if(!d)return;
- const target=d.querySelector(selector);
- const w=d.querySelector('.layout-wrapper')||d.scrollingElement;
- if(!target||!w)return;
- const top=selector==='section.plans-band'?0:Math.max(0,w.scrollTop+target.getBoundingClientRect().top-92);
- w.scrollTo({top,behavior:'smooth'});
+
+/* Inject subtle non-destructive diff highlights into the After iframe only */
+function setupHighlights(frame){
+  const d = frame.contentDocument;
+  if(!d || d.getElementById('lb-diff-style')) return;
+  const style = d.createElement('style');
+  style.id = 'lb-diff-style';
+  style.textContent = `
+    html.lb-hl [data-lb-diff]{position:relative!important;scroll-margin-top:92px}
+    html.lb-hl [data-lb-diff="changed"]{outline:2px dashed #16a34a!important;outline-offset:-6px!important}
+    html.lb-hl [data-lb-diff="added"]{outline:2px solid #0284c7!important;outline-offset:-6px!important}
+    html.lb-hl [data-lb-diff="unchanged"]{outline:2px dotted #94a3b8!important;outline-offset:-6px!important}
+    html.lb-hl article[data-lb-diff="changed"]{outline:2.5px solid #16a34a!important;outline-offset:3px!important;box-shadow:0 0 0 6px #16a34a20!important}
+    html.lb-hl article[data-lb-diff="unchanged"]{outline:2px dotted #94a3b8!important;outline-offset:2px!important}
+    .lb-diff-tag{display:none}
+    html.lb-hl .lb-diff-tag{
+      display:inline-flex;align-items:center;
+      position:absolute;top:12px;left:14px;z-index:20;
+      font:600 11px/1.2 Lexend,Arial,sans-serif;letter-spacing:.02em;
+      padding:4px 9px;border-radius:999px;pointer-events:none;
+      box-shadow:0 2px 8px rgba(0,0,0,.16);
+      white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;
+    }
+    html.lb-hl .lb-diff-tag--changed{background:#157f40;color:#fff}
+    html.lb-hl .lb-diff-tag--added{background:#0369a1;color:#fff}
+    html.lb-hl .lb-diff-tag--unchanged{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+    html.lb-hl article > .lb-diff-tag{top:-12px;left:12px}
+    html.lb-hl section.plans-band > .lb-diff-tag{top:14px;left:max(14px,calc(50% - 620px))}
+    html.lb-hl #footer > .lb-diff-tag{top:10px;left:14px}
+    @keyframes lbPulse{
+      0%{box-shadow:0 0 0 0 rgba(22,163,74,.45)}
+      70%{box-shadow:0 0 0 12px rgba(22,163,74,0)}
+      100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}
+    }
+    .lb-pulse{outline:3px solid #16a34a!important;outline-offset:4px!important;animation:lbPulse 1s ease-out 2}
+    @media(max-width:640px){
+      html.lb-hl .lb-diff-tag{font-size:10px;padding:3px 7px;top:8px;left:8px}
+      html.lb-hl section.plans-band > .lb-diff-tag{top:10px;left:10px}
+      html.lb-hl article > .lb-diff-tag{top:-11px;left:8px}
+    }
+  `;
+  d.head.appendChild(style);
+
+  const secs = d.querySelectorAll('section');
+  const plans = d.querySelectorAll('article.plan');
+  const tags = [
+    [secs[0], 'changed', 'Updated · Hero headline & country-neutral'],
+    [secs[1], 'added', 'Added · Comparison & calculator'],
+    [secs[2], 'unchanged', 'Unchanged · 9 add-ons'],
+    [secs[3], 'unchanged', 'Unchanged · Setup & training'],
+    [secs[4], 'changed', 'Updated · Multi-currency & 10 languages'],
+    [secs[5], 'unchanged', 'Unchanged · 2K+ / 50+ / 7 stats'],
+    [secs[6], 'changed', 'Expanded · 8 → 12 FAQs'],
+    [secs[7], 'unchanged', 'Unchanged · Trial CTA'],
+    [d.querySelector('#footer'), 'unchanged', 'Unchanged · Footer (alt text fixed)'],
+    [plans[0], 'changed', 'Updated · $22 → $13.75/mo (Save 50%)'],
+    [plans[1], 'unchanged', 'Unchanged · Professional'],
+    [plans[2], 'unchanged', 'Unchanged · Premium']
+  ];
+  tags.forEach(([el, kind, label])=>{
+    if(!el) return;
+    el.setAttribute('data-lb-diff', kind);
+    const chip = d.createElement('span');
+    chip.className = 'lb-diff-tag lb-diff-tag--' + kind;
+    chip.setAttribute('aria-hidden', 'true');
+    chip.textContent = label;
+    el.appendChild(chip);
+  });
+  d.documentElement.classList.toggle('lb-hl', highlightsOn);
 }
-changesBtn.onclick=()=>setPanel(panel.hidden);
-document.querySelector('#cp-close').onclick=()=>setPanel(false);
-backdrop.onclick=()=>setPanel(false);
-panel.querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>jumpTo(btn.dataset.jump));
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){setPanel(false);changesBtn.focus()}});
+
+function setHighlights(on, jumpNotice){
+  highlightsOn = on;
+  highlightsBtn.setAttribute('aria-pressed', String(on));
+  swHighlights.setAttribute('aria-pressed', String(on));
+  if(on && active !== 1){
+    history.pushState(null, '', '#after');
+    switchView(1);
+  }
+  const d = frames[1].contentDocument;
+  if(d){
+    setupHighlights(frames[1]);
+    d.documentElement.classList.toggle('lb-hl', on);
+  }
+  if(jumpNotice){
+    toast(on ? 'Highlights on: green = changed, blue = added, grey = unchanged' : 'Highlights off');
+  }
+}
+
+function resolveTarget(d, sel){
+  if(sel.startsWith('sec:')) return d.querySelectorAll('section')[Number(sel.slice(4))] || null;
+  return d.querySelector(sel);
+}
+
+function jumpTo(sel){
+  setPanel(false);
+  if(active !== 1){
+    history.pushState(null, '', '#after');
+    switchView(1);
+  }
+  const d = frames[1].contentDocument;
+  if(!d) return;
+  setupHighlights(frames[1]);
+  const target = resolveTarget(d, sel);
+  const w = d.querySelector('.layout-wrapper') || d.scrollingElement;
+  if(!target || !w) return;
+  const top = sel === 'section.plans-band' ? 0 : Math.max(0, w.scrollTop + target.getBoundingClientRect().top - 96);
+  w.scrollTo({top, behavior: 'smooth'});
+  target.classList.remove('lb-pulse');
+  void target.offsetWidth;
+  target.classList.add('lb-pulse');
+  setTimeout(()=>target.classList.remove('lb-pulse'), 2100);
+}
+
+/* Filter tabs inside drawer */
+panel.querySelectorAll('[data-filter]').forEach(tab=>{
+  tab.onclick = ()=>{
+    const f = tab.dataset.filter;
+    panel.querySelectorAll('[data-filter]').forEach(t=>{
+      const on = t === tab;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    panel.querySelectorAll('[data-group]').forEach(el=>{
+      el.hidden = f !== 'all' && el.dataset.group !== f;
+    });
+  };
+});
+
+changesBtn.onclick = ()=>setPanel(panel.hidden || !panel.classList.contains('open'));
+document.querySelector('#cp-close').onclick = ()=>setPanel(false);
+backdrop.onclick = ()=>setPanel(false);
+highlightsBtn.onclick = ()=>setHighlights(!highlightsOn, true);
+swHighlights.onclick = ()=>setHighlights(!highlightsOn, true);
+panel.querySelectorAll('[data-jump]').forEach(btn=>{btn.onclick = ()=>jumpTo(btn.dataset.jump)});
+window.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && !panel.hidden){
+    setPanel(false);
+    changesBtn.focus();
+  }
+});
+
 show(active);
 frames.forEach((frame,i)=>{
- frame.addEventListener('load',()=>{if(i===active)restore(frame,saved)});
- frame.src='./'+frame.id+'.html';
- controls[i].onclick=()=>{setPanel(false);if(active!==i){history.pushState(null,'','#'+frame.id);switchView(i)}};
+  frame.addEventListener('load', ()=>{
+    if(i === 1) setupHighlights(frame);
+    if(i === active) restore(frame, saved);
+  });
+  frame.src = './' + frame.id + '.html';
+  controls[i].onclick = ()=>{
+    setPanel(false);
+    if(active !== i){
+      history.pushState(null, '', '#' + frame.id);
+      switchView(i);
+    }
+  };
 });
-window.addEventListener('hashchange',()=>switchView(selected()));
+window.addEventListener('hashchange', ()=>switchView(selected()));
+
 let timer;
-document.querySelector('#share').onclick=async()=>{
- const url=new URL(location.href);
- url.hash=frames[active].id;
- try{await navigator.clipboard.writeText(url.href)}
- catch{window.prompt('Copy this link',url.href);return}
- const message=document.querySelector('output');
- message.textContent=controls[active].textContent+' link copied';
- clearTimeout(timer);timer=setTimeout(()=>message.textContent='',1800);
+function toast(msg){
+  const el = document.querySelector('output');
+  el.textContent = msg;
+  clearTimeout(timer);
+  timer = setTimeout(()=>el.textContent = '', 2200);
+}
+document.querySelector('#share').onclick = async()=>{
+  const url = new URL(location.href);
+  url.hash = frames[active].id;
+  try{await navigator.clipboard.writeText(url.href)}
+  catch{window.prompt('Copy this link', url.href); return}
+  toast(controls[active].textContent + ' link copied');
 };
 </script>
 </body>
